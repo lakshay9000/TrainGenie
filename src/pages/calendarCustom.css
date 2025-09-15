@@ -1,0 +1,26 @@
+/* src/components/calendarCustom.css */
+
+.calendar-container {
+    display: flex;
+    justify-content: center;
+    padding: 1rem;
+  }
+  
+  .custom-calendar {
+    width: 100%;
+    max-width: 400px;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-family: 'Arial', sans-serif;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .react-calendar__tile--active {
+    background: #3f51b5;
+    color: white;
+  }
+  
+  .react-calendar__tile--now {
+    background: #ffeb3b;
+  }
