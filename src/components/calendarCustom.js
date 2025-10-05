@@ -10,7 +10,7 @@ const CalendarCustom = ({ date, onChange }) => {
       <Calendar
         onChange={onChange}
         value={date}
-        calendarType="US"
+        
         className="custom-calendar"
       />
     </div>

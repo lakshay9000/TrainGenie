@@ -1,16 +1,23 @@
 // src/pages/WorkoutLogger.js
-
 import React, { useState, useEffect } from "react";
-import CalendarCustom from "../pages/calendarCustom"; // Make sure this path is correct
-import "./calendarCustom.css"; // Import custom styles
+import Calendar from "react-calendar";
+import "../styles/TrainGenieCalendar.css";
+
+const muscleGroups = {
+  Chest: ["Bench Press", "Incline Press", "Cable Fly", "Push-Ups", "Chest Press Machine"],
+  Back: ["Pull-Ups", "Deadlift", "Lat Pulldown", "Seated Row", "Barbell Row"],
+  Shoulders: ["Overhead Press", "Lateral Raise", "Front Raise", "Arnold Press", "Face Pulls"],
+  Arms: ["Bicep Curl", "Hammer Curl", "Tricep Pushdown", "Skull Crushers", "Preacher Curl"],
+  Legs: ["Squats", "Lunges", "Leg Press", "Leg Extension", "Hamstring Curl", "Calf Raise"],
+  Core: ["Plank", "Crunches", "Leg Raises", "Russian Twist", "Cable Crunch"],
+};
 
 function WorkoutLogger() {
   const [logs, setLogs] = useState(() => {
     const saved = localStorage.getItem("traingenie-workout-sessions");
     return saved ? JSON.parse(saved) : {};
   });
-
-  const [sessionDate, setSessionDate] = useState("");
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const [sessionName, setSessionName] = useState("");
   const [muscleGroup, setMuscleGroup] = useState("");
   const [exercise, setExercise] = useState("");
@@ -22,36 +29,38 @@ function WorkoutLogger() {
     localStorage.setItem("traingenie-workout-sessions", JSON.stringify(logs));
   }, [logs]);
 
-  const handleAddSet = () => {
+  const addSet = () => {
     if (!setInput.reps || !setInput.weight) return;
-    setSets([...sets, setInput]);
+    setSets((prev) => [...prev, setInput]);
     setSetInput({ reps: "", weight: "", type: "normal" });
   };
 
-  const handleAddExercise = () => {
+  const addExercise = () => {
     if (!exercise || sets.length === 0) return;
-    const newExercise = { name: exercise, sets: sets };
-    setSessionExercises([...sessionExercises, newExercise]);
+    const newExercise = { name: exercise, sets };
+    setSessionExercises((prev) => [...prev, newExercise]);
     setExercise("");
     setSets([]);
   };
 
   const handleSaveSession = () => {
-    if (!sessionDate || !sessionName || sessionExercises.length === 0) return;
+    const dateKey = selectedDate.toISOString().split("T")[0];
+    if (!sessionName || sessionExercises.length === 0) return;
 
     const newSession = {
-      date: sessionDate,
       name: sessionName,
       muscleGroup,
       exercises: sessionExercises,
     };
 
-    const updatedLogs = {
-      ...logs,
-      [sessionDate]: [...(logs[sessionDate] || []), newSession],
-    };
+    setLogs((prev) => {
+      const updated = { ...prev };
+      if (!updated[dateKey]) updated[dateKey] = [];
+      if (!Array.isArray(updated[dateKey])) updated[dateKey] = [updated[dateKey]];
+      updated[dateKey].push(newSession);
+      return updated;
+    });
 
-    setLogs(updatedLogs);
     setSessionName("");
     setMuscleGroup("");
     setExercise("");
@@ -59,169 +68,213 @@ function WorkoutLogger() {
     setSessionExercises([]);
   };
 
+  const deleteSession = (date, index) => {
+    setLogs((prev) => {
+      const updated = { ...prev };
+      if (Array.isArray(updated[date])) {
+        updated[date].splice(index, 1);
+        if (updated[date].length === 0) delete updated[date];
+      } else {
+        delete updated[date];
+      }
+      return updated;
+    });
+  };
+
+  // ✅ Fixed getPRs function
   const getPRs = () => {
     const prs = {};
-    for (const date in logs) {
-      logs[date].forEach((session) => {
+    Object.values(logs).forEach((sessions) => {
+      const sessionsArray = Array.isArray(sessions) ? sessions : [sessions];
+      sessionsArray.forEach((session) => {
         session.exercises.forEach((ex) => {
           ex.sets.forEach((set) => {
-            if (!prs[ex.name] || parseFloat(set.weight) > parseFloat(prs[ex.name])) {
-              prs[ex.name] = set.weight;
-            }
+            const weight = parseFloat(set.weight);
+            if (!prs[ex.name] || weight > prs[ex.name]) prs[ex.name] = weight;
           });
         });
       });
-    }
+    });
     return prs;
   };
 
   const PRs = getPRs();
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
+    <div className="max-w-4xl mx-auto px-4 py-10 text-white">
       <h2 className="text-3xl font-bold text-center mb-6 text-purple-400">
-        🏋️ Log Your Workout Session
+        🏋️ Track Your Workout
       </h2>
 
       <div className="bg-zinc-900 p-6 rounded-xl shadow-md border border-zinc-700 space-y-4">
-        <div className="flex flex-col md:flex-row md:space-x-4">
+        {/* Date and Session Name */}
+        <div className="flex flex-col md:flex-row gap-4">
           <input
             type="text"
-            placeholder="📝 Session Name"
-            className="input"
+            placeholder="Workout Name (e.g. Push Day)"
             value={sessionName}
             onChange={(e) => setSessionName(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="💪 Muscle Group"
-            className="input"
-            value={muscleGroup}
-            onChange={(e) => setMuscleGroup(e.target.value)}
-          />
-          <input
-            type="date"
-            className="input"
-            value={sessionDate}
-            onChange={(e) => setSessionDate(e.target.value)}
+            className="flex-1 p-2 bg-zinc-800 border border-zinc-700 rounded"
           />
         </div>
 
-        <div className="flex flex-col md:flex-row md:space-x-4">
-          <input
-            type="text"
-            placeholder="🏋️ Exercise"
-            className="input"
+        {/* Muscle Group + Exercise Dropdowns */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <select
+            value={muscleGroup}
+            onChange={(e) => {
+              setMuscleGroup(e.target.value);
+              setExercise("");
+            }}
+            className="p-2 bg-zinc-800 border border-zinc-700 rounded"
+          >
+            <option value="">Select Muscle Group</option>
+            {Object.keys(muscleGroups).map((group) => (
+              <option key={group}>{group}</option>
+            ))}
+          </select>
+
+          <select
             value={exercise}
             onChange={(e) => setExercise(e.target.value)}
-          />
-          <input
-            type="number"
-            placeholder="🔢 Reps"
-            className="input"
-            value={setInput.reps}
-            onChange={(e) => setSetInput({ ...setInput, reps: e.target.value })}
-          />
-          <input
-            type="number"
-            placeholder="🏋️‍♂️ Weight (kg)"
-            className="input"
-            value={setInput.weight}
-            onChange={(e) => setSetInput({ ...setInput, weight: e.target.value })}
-          />
-          <select
-            className="input"
-            value={setInput.type}
-            onChange={(e) => setSetInput({ ...setInput, type: e.target.value })}
+            disabled={!muscleGroup}
+            className="p-2 bg-zinc-800 border border-zinc-700 rounded"
           >
-            <option value="normal">Normal</option>
-            <option value="drop">Drop</option>
-            <option value="warmup">Warmup</option>
+            <option value="">Select Exercise</option>
+            {muscleGroup &&
+              muscleGroups[muscleGroup].map((ex) => (
+                <option key={ex}>{ex}</option>
+              ))}
           </select>
-          <button className="btn" onClick={handleAddSet}>+ Set</button>
         </div>
 
+        {/* Sets Input */}
+        <div className="grid grid-cols-3 gap-4 items-end">
+          <input
+            type="number"
+            placeholder="Reps"
+            value={setInput.reps}
+            onChange={(e) => setSetInput({ ...setInput, reps: e.target.value })}
+            className="p-2 bg-zinc-800 border border-zinc-700 rounded"
+          />
+          <input
+            type="number"
+            placeholder="Weight (kg)"
+            value={setInput.weight}
+            onChange={(e) => setSetInput({ ...setInput, weight: e.target.value })}
+            className="p-2 bg-zinc-800 border border-zinc-700 rounded"
+          />
+          <select
+            value={setInput.type}
+            onChange={(e) => setSetInput({ ...setInput, type: e.target.value })}
+            className="p-2 bg-zinc-800 border border-zinc-700 rounded"
+          >
+            <option value="normal">Normal</option>
+            <option value="drop">Drop Set</option>
+            <option value="super">Super Set</option>
+          </select>
+        </div>
+
+        <button
+          onClick={addSet}
+          className="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded text-white"
+        >
+          ➕ Add Set
+        </button>
+
         {sets.length > 0 && (
-          <div className="text-sm text-gray-400">
-            <strong>Current Sets:</strong>{" "}
-            {sets.map((set, index) => (
-              <span key={index}>
-                {set.reps} reps x {set.weight} kg ({set.type}){index < sets.length - 1 ? ", " : ""}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <button className="btn mt-2" onClick={handleAddExercise}>+ Add Exercise</button>
-
-        {sessionExercises.length > 0 && (
-          <div className="mt-4 text-sm text-gray-300">
-            <strong>Session Exercises:</strong>
-            <ul>
-              {sessionExercises.map((ex, index) => (
-                <li key={index}>
-                  {ex.name} – {ex.sets.length} sets
+          <div className="text-sm text-zinc-300">
+            <p className="font-semibold mt-2 mb-1">Sets:</p>
+            <ul className="list-disc list-inside space-y-1">
+              {sets.map((s, i) => (
+                <li key={i}>
+                  {s.reps} reps × {s.weight} kg ({s.type})
                 </li>
               ))}
             </ul>
           </div>
         )}
 
-        <button className="btn mt-4 bg-green-600 hover:bg-green-700" onClick={handleSaveSession}>
-          ✅ Save Workout Session
+        <button
+          onClick={addExercise}
+          className="mt-4 bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-white"
+        >
+          ➕ Add Exercise
+        </button>
+
+        <button
+          onClick={handleSaveSession}
+          className="mt-4 w-full bg-blue-600 hover:bg-blue-700 py-2 rounded text-white font-semibold"
+        >
+          ✅ Save Session
         </button>
       </div>
 
-      {/* ✅ Replaced old calendar with CalendarCustom */}
-      <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-700 shadow mb-8 mt-10">
+      {/* Calendar */}
+      <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-700 shadow mt-10">
         <h3 className="text-xl font-bold text-purple-400 mb-3">📅 Calendar</h3>
-        <CalendarCustom logs={logs} sessionDate={sessionDate} setSessionDate={setSessionDate} />
+        <div className="flex justify-center">
+          <div className="w-[350px]">
+            <Calendar
+              onChange={(value) => setSelectedDate(value)}
+              value={selectedDate}
+              tileClassName={({ date }) => {
+                const formatted = date.toISOString().split("T")[0];
+                return logs[formatted]
+                  ? "bg-purple-600 text-white rounded-full"
+                  : "";
+              }}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Workout history table remains unchanged */}
-      <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-700 shadow">
-        <h3 className="text-xl font-bold text-purple-400 mb-3">📊 Workout History</h3>
+      {/* Workout History */}
+      <div className="mt-10">
+        <h3 className="text-2xl font-bold text-purple-400 mb-4">📜 Workout History</h3>
         {Object.keys(logs).length === 0 ? (
-          <p className="text-gray-400">No sessions logged yet.</p>
+          <p className="text-zinc-400">No sessions logged yet.</p>
         ) : (
-          Object.keys(logs)
-            .sort((a, b) => new Date(b) - new Date(a))
-            .map((date) => (
-              <div key={date} className="mb-4">
-                <h4 className="font-semibold text-purple-300">{date}</h4>
-                {logs[date].map((session, index) => (
-                  <div key={index} className="ml-4">
-                    <p className="text-yellow-300">{session.name} ({session.muscleGroup})</p>
-                    <ul className="list-disc ml-6 text-gray-300">
-                      {session.exercises.map((ex, i) => (
-                        <li key={i}>
-                          {ex.name}: {ex.sets.map((set, s) => (
-                            <span key={s}>
-                              {set.reps}x{set.weight}kg ({set.type})
-                              {s < ex.sets.length - 1 ? ", " : ""}
-                            </span>
-                          ))}
-                        </li>
+          Object.entries(logs)
+            .sort((a, b) => b[0].localeCompare(a[0]))
+            .map(([date, sessions]) => {
+              const sessionsArray = Array.isArray(sessions) ? sessions : [sessions];
+              return (
+                <div key={date} className="mb-6">
+                  <h4 className="text-lg font-bold text-zinc-200">{date}</h4>
+                  {sessionsArray.map((session, i) => (
+                    <div
+                      key={i}
+                      className="bg-zinc-800 p-4 mt-2 rounded-lg border border-zinc-700"
+                    >
+                      <h5 className="font-semibold text-purple-300 mb-2">
+                        {session.name} ({session.muscleGroup})
+                      </h5>
+                      {session.exercises.map((ex, j) => (
+                        <div key={j} className="mb-3">
+                          <p className="text-sm font-semibold text-white">
+                            {ex.name}
+                          </p>
+                          <ul className="list-disc list-inside ml-4 text-sm text-zinc-400">
+                            {ex.sets.map((s, k) => (
+                              <li key={k}>
+                                {s.reps} reps × {s.weight} kg ({s.type})
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            ))
-        )}
-      </div>
-
-      {/* Personal Records (PRs) */}
-      <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-700 shadow mt-6">
-        <h3 className="text-xl font-bold text-purple-400 mb-3">🏅 Personal Records</h3>
-        {Object.keys(PRs).length === 0 ? (
-          <p className="text-gray-400">No PRs yet.</p>
-        ) : (
-          <ul className="list-disc ml-6 text-gray-300">
-            {Object.entries(PRs).map(([exercise, weight], index) => (
-              <li key={index}>{exercise}: {weight} kg</li>
-            ))}
-          </ul>
+                      <button
+                        onClick={() => deleteSession(date, i)}
+                        className="mt-2 bg-red-600 hover:bg-red-700 px-3 py-1 text-sm rounded text-white"
+                      >
+                        🗑 Delete Session
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              );
+            })
         )}
       </div>
     </div>

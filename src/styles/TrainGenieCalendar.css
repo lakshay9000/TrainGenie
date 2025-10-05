@@ -1,0 +1,60 @@
+/* ✅ src/styles/TrainGenieCalendar.css */
+
+.react-calendar {
+  background-color: #18181b;
+  border: 1px solid #3f3f46;
+  border-radius: 10px;
+  color: white;
+  width: 100%;
+  max-width: 380px;
+  padding: 10px;
+}
+
+.react-calendar__navigation button {
+  color: #a855f7;
+  min-width: 44px;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.react-calendar__month-view__weekdays {
+  color: #d1d5db;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.react-calendar__tile {
+  color: #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 6px;
+  background: none;
+  transition: all 0.2s ease-in-out;
+}
+/* === Fix hover issue for dates === */
+.react-calendar__tile:hover {
+  background-color: #a855f7 !important; /* Tailwind's purple-500 */
+  color: #fff !important;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+/* Optional: make today’s date stand out */
+.react-calendar__tile--now {
+  background-color: #3b0764 !important; /* subtle dark purple */
+  color: #fff !important;
+  border-radius: 8px;
+}
+
+.react-calendar__tile--active {
+  background-color: #7e22ce !important; /* Tailwind's purple-700 */
+  color: white !important;
+  border-radius: 10px;
+}
+
+
+
+.react-calendar__month-view__days__day--weekend {
+  color: #e879f9;
+}
