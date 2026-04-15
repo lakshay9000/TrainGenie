@@ -1,13 +1,14 @@
 // src/components/TopBar.js
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function TopBar() {
   const navigate = useNavigate();
-  const isLoggedIn = localStorage.getItem("traingenie-loggedin");
+  const { isAuthenticated, logout, user } = useAuth();
 
   const handleLogout = () => {
-    localStorage.removeItem("traingenie-loggedin");
+    logout();
     navigate("/login");
   };
 
@@ -22,7 +23,11 @@ function TopBar() {
         <Link to="/" className="hover:text-purple-400 transition">Home</Link>
         <Link to="/workout" className="hover:text-purple-400 transition">Track Workout</Link>
         <Link to="/calories" className="hover:text-purple-400 transition">Track Calories</Link>
-        {!isLoggedIn ? (
+        <Link to="/progress" className="hover:text-purple-400 transition">Progress</Link>
+        {isAuthenticated && user ? (
+          <span className="text-zinc-400 text-base">Hi, {user.name.split(" ")[0]}</span>
+        ) : null}
+        {!isAuthenticated ? (
           <Link to="/login" className="hover:text-purple-400 transition">Login</Link>
         ) : (
           <button onClick={handleLogout} className="hover:text-red-400 transition">

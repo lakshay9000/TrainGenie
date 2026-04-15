@@ -1,72 +1,97 @@
-# Getting Started with Create React App
-
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
-
-## Available Scripts
-
-In the project directory, you can run:
-
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
 # TrainGenie
-# TrainGenie
+
+TrainGenie is now a full-stack fitness tracker with:
+
+- React frontend
+- Express backend
+- SQLite database
+- JWT auth
+- Workout logging
+- Meal and macro logging
+- Weight progress tracking
+- Gemini chat proxy
+
+## Stack
+
+- Frontend: React, React Router, Tailwind classes
+- Backend: Express, bcryptjs, jsonwebtoken
+- Database: SQLite
+- AI: Gemini via server-side proxy
+- Nutrition search: Nutritionix via server-side proxy
+
+## Project Structure
+
+- `src/` frontend app
+- `server/index.js` backend API
+- `server/db.js` SQLite initialization
+- `server/data/traingenie.db` generated local database file
+
+## Environment Setup
+
+1. Copy `.env.example` to `.env`
+2. Fill in your keys:
+
+```env
+SERVER_PORT=5001
+JWT_SECRET=your-secret
+GEMINI_API_KEY=your-gemini-key
+NUTRITIONIX_APP_ID=your-nutritionix-id
+NUTRITIONIX_APP_KEY=your-nutritionix-key
+```
+
+## Install
+
+```bash
+npm install
+```
+
+## Run
+
+Start the backend:
+
+```bash
+npm run server
+```
+
+Start the frontend in another terminal:
+
+```bash
+npm start
+```
+
+Frontend runs on `http://localhost:3000`.
+Backend runs on `http://localhost:5001`.
+
+If React says port `3000` is busy, it may choose another frontend port such as `3001`.
+
+## API Summary
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/auth/me`
+- `GET /api/workouts`
+- `POST /api/workouts`
+- `DELETE /api/workouts/:id`
+- `GET /api/meals?date=YYYY-MM-DD`
+- `POST /api/meals`
+- `DELETE /api/meals/:id`
+- `GET /api/progress/weights`
+- `POST /api/progress/weights`
+- `DELETE /api/progress/weights/:id`
+- `GET /api/nutrition/search?query=...`
+- `POST /api/nutrition/details`
+- `POST /api/ai/chat`
+
+## Demo Flow
+
+1. Sign up a user
+2. Log a workout
+3. Log meals for the day
+4. Add weight entries on the progress page
+5. Use the AI coach after adding your Gemini key
+
+## Notes
+
+- Authentication is designed for local/demo use and stores the JWT in browser storage.
+- Nutrition and AI features require valid API keys in the backend `.env`.
+- SQLite is the fastest local database option for deadline-friendly setup and demoing.
